@@ -2,6 +2,7 @@ import sqlite3
 
 DB_NAME = "rates.db"
 
+
 def init_db():
     try:
         with sqlite3.connect(DB_NAME) as conn:
@@ -18,23 +19,29 @@ def init_db():
     except Exception as e:
         print("DB init error:", e)
 
+
 def save_rate(id, target_currency, rate):
     try:
         with sqlite3.connect(DB_NAME) as conn:
             cur = conn.cursor()
             from datetime import datetime
+
             fetched_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            cur.execute("""
+            cur.execute(
+                """
                 INSERT INTO rates (id, currency, rate, fetched_at)
                 VALUES (?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     currency = excluded.currency,
                     rate = excluded.rate,
                     fetched_at = excluded.fetched_at
-            """, (id, target_currency, rate, fetched_at))
+            """,
+                (id, target_currency, rate, fetched_at),
+            )
             conn.commit()
     except Exception as e:
         print("DB save error:", e)
+
 
 def get_saved_rate(target_currency):
     try:

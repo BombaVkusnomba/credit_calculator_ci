@@ -3,6 +3,7 @@ from tkinter import ttk
 from db import init_db, save_rate, get_saved_rate
 from api import fetch_rates
 
+
 class CurrencyConverterApp(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -39,7 +40,9 @@ class CurrencyConverterApp(tk.Tk):
 
         tk.Label(self, text="Целевая валюта").pack(anchor="w", padx=10)
         self.target_var = tk.StringVar()
-        self.target_entry = ttk.Combobox(self, textvariable=self.target_var, values=["USD", "EUR", "CNY", "GBP"])
+        self.target_entry = ttk.Combobox(
+            self, textvariable=self.target_var, values=["USD", "EUR", "CNY", "GBP"]
+        )
         self.target_entry.pack(fill="x", padx=10)
 
         ttk.Button(self, text="Конвертировать", command=self.convert).pack(pady=10)
@@ -72,7 +75,9 @@ class CurrencyConverterApp(tk.Tk):
             return
         if self.is_loan_invalid(self.loan_time_var.get(), "Срок должен быть больше 0"):
             return
-        if self.is_loan_invalid(self.annual_interest_var.get(), "Ставка должна быть больше 0"):
+        if self.is_loan_invalid(
+            self.annual_interest_var.get(), "Ставка должна быть больше 0"
+        ):
             return
 
         P = float(self.loan_var.get())
@@ -117,6 +122,7 @@ class CurrencyConverterApp(tk.Tk):
                 save_rate(idx, code, rate)
                 idx += 1
         self.log("Курсы обновлены")
+
 
 if __name__ == "__main__":
     app = CurrencyConverterApp()
