@@ -11,4 +11,4 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install black
-     - run: black --check . || true
+      - run: black --check . || true
