@@ -1,0 +1,73 @@
+import pytest
+from unittest.mock import patch, MagicMock
+from main import CurrencyConverterApp
+
+
+@pytest.fixture
+def app():
+    with patch("main.CurrencyConverterApp.create_widgets", return_value=None):
+        a = CurrencyConverterApp()
+        yield a
+        a.destroy()
+
+
+def test_calculate_loan_success(app):
+    app.loan_var.set("100000")
+    app.loan_time_var.set("12")
+    app.annual_interest_var.set("15")
+    app.monthly_label = MagicMock()
+    app.loan_sum_label = MagicMock()
+    app.interest_label = MagicMock()
+    app.log_text = MagicMock()
+    app.calculate_loan()
+    assert app.monthly_label.config.called
+
+
+def test_calculate_loan_invalid_loan_amount(app):
+    app.loan_var.set("-10")
+    app.loan_time_var.set("12")
+    app.annual_interest_var.set("15")
+    app.log_text = MagicMock()
+    app.calculate_loan()
+
+
+def test_convert_success(app):
+    app.target_var.set("USD")
+    app.monthly_label = MagicMock()
+    app.monthly_label.cget.return_value = "Ежемесячный платёж: 100.00 RUB"
+    app.result_label = MagicMock()
+    app.log_text = MagicMock()
+    with patch("main.get_saved_rate", return_value=80.0):
+        app.convert()
+        assert app.result_label.config.called
+
+
+def test_convert_none_rate(app):
+    app.target_var.set("USD")
+    app.result_label = MagicMock()
+    app.log_text = MagicMock()
+    with patch("main.get_saved_rate", return_value=None):
+        app.convert()
+
+
+def test_convert_exception(app):
+    app.target_var.set("USD")
+    app.monthly_label = MagicMock()
+    app.monthly_label.cget.side_effect = Exception("boom")
+    app.log_text = MagicMock()
+    with patch("main.get_saved_rate", return_value=80.0):
+        app.convert()
+
+
+def test_update_db_success(app):
+    app.log_text = MagicMock()
+    with patch("main.fetch_rates", return_value={"USD": {"Value": 80.0}}), \
+         patch("main.save_rate") as mock_save:
+        app.update_db()
+        assert mock_save.called
+
+
+def test_update_db_empty_rates(app):
+    app.log_text = MagicMock()
+    with patch("main.fetch_rates", return_value={}):
+        app.update_db()
