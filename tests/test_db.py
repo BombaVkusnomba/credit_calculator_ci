@@ -71,7 +71,9 @@ def test_save_rate_database_connection_error():
 
 def test_save_rate_commit_error():
     with patch("db.sqlite3.connect") as mock_conn:
-        mock_conn.return_value.__enter__.return_value.commit.side_effect = Exception("boom")
+        mock_conn.return_value.__enter__.return_value.commit.side_effect = Exception(
+            "boom"
+        )
         db.save_rate(1, "USD", 1.0)
 
 

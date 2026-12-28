@@ -61,8 +61,9 @@ def test_convert_exception(app):
 
 def test_update_db_success(app):
     app.log_text = MagicMock()
-    with patch("main.fetch_rates", return_value={"USD": {"Value": 80.0}}), \
-         patch("main.save_rate") as mock_save:
+    with patch("main.fetch_rates", return_value={"USD": {"Value": 80.0}}), patch(
+        "main.save_rate"
+    ) as mock_save:
         app.update_db()
         assert mock_save.called
 
